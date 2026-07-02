@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Random GPS Generator</title>
+
+    <!-- PWA: installable on iOS + Android -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e88e5">
+
+    <!-- iOS-specific "Add to Home Screen" support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GPS Gen">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+    <!-- Android / general favicon -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+            /* prevent iOS text selection / rubber-band scroll feel for a more "app-like" UI */
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .result {
+            font-size: 20px;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h2>Generate 3 Random GPS Locations</h2>
+    <form onsubmit="generateLocations(); return false;">
+        <button type="submit">Generate Locations</button>
+    </form>
+    <div class="result" id="output"></div>
+    <script>
+        function getRandomLatitude() {
+            return (Math.random() * 180 - 90).toFixed(6); // -90 to +90
+        }
+        function getRandomLongitude() {
+            return (Math.random() * 360 - 180).toFixed(6); // -180 to +180
+        }
+        function generateLocations() {
+            let results = "";
+            for (let i = 1; i <= 3; i++) {
+                const lat = getRandomLatitude();
+                const lon = getRandomLongitude();
+                results += `Location ${i}: (${lat}, ${lon})<br>`;
+            }
+            document.getElementById("output").innerHTML = results;
+        }
+
+        // Register service worker so the app works offline once installed
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').catch(err => {
+                    console.log('Service worker registration failed:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
